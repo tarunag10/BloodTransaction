@@ -1,0 +1,42 @@
+{
+  "deliverables": [
+    {
+      "id": "approval",
+      "owner": "buyer",
+      "required": true,
+      "complete": true,
+      "dependencies": []
+    }
+  ],
+  "conditions": [
+    {
+      "id": "c1",
+      "required": true,
+      "satisfied": true,
+      "evidence": "synthetic approval"
+    }
+  ],
+  "signatures": [
+    {
+      "id": "s1",
+      "party": "seller",
+      "required": true,
+      "signed": true,
+      "evidence": "synthetic signed record"
+    }
+  ],
+  "funds": [
+    {
+      "id": "f1",
+      "currency": "GBP",
+      "direction": "in",
+      "amount_minor": 10000
+    },
+    {
+      "id": "f2",
+      "currency": "GBP",
+      "direction": "out",
+      "amount_minor": 10000
+    }
+  ]
+}

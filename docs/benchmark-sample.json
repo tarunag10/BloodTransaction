@@ -1,0 +1,19 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "machine": "x86_64",
+  "workload": "checked-in synthetic example, process startup included",
+  "results": {
+    "analyze": {
+      "runs": 15,
+      "median_ms": 1.991,
+      "min_ms": 1.236,
+      "max_ms": 5.097
+    },
+    "advanced": {
+      "runs": 15,
+      "median_ms": 2.879,
+      "min_ms": 1.426,
+      "max_ms": 4.304
+    }
+  }
+}

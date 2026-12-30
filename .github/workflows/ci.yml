@@ -18,9 +18,14 @@ jobs:
         shell: bash
         run: bash scripts/install-blood.sh
       - run: blood --version
+      - run: blood pkg fetch
       - run: blood check
       - run: blood lint
       - run: blood test --engine vm
       - run: blood test --engine native
       - run: blood build -o bloodtransaction
       - run: bash scripts/smoke.sh ./bloodtransaction
+      - run: ./bloodtransaction advanced examples/advanced.json > advanced-actual.json && diff -u examples/advanced-expected.json advanced-actual.json
+      - run: python3 scripts/mcp_smoke.py ./bloodtransaction
+      - run: python3 scripts/sdk_smoke.py ./bloodtransaction
+      - run: node scripts/sdk_smoke.mjs ./bloodtransaction

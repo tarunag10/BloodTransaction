@@ -1,0 +1,1 @@
+{"schema_version":1,"deliverables":{"schema_version":1,"diagnostics":[],"edges":[],"statuses":[{"id":"approval","state":"cleared","blocked_by":[]}],"ready":true},"blocked_conditions":[],"missing_signatures":[],"balances":[{"currency":"GBP","inflow":10000,"outflow":10000,"reconciled":true}],"invalid_funds":[],"ready":true}

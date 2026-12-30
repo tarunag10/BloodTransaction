@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "#/$defs/Input",
+  "$defs": {
+    "Input": {
+      "type": "object",
+      "properties": {
+        "deliverables": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Deliverable"
+          }
+        }
+      },
+      "required": [
+        "deliverables"
+      ]
+    },
+    "Deliverable": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "owner",
+        "required",
+        "complete",
+        "dependencies"
+      ]
+    }
+  }
+}

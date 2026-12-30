@@ -1,0 +1,49 @@
+namespace bloodtransaction
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+pub struct ToolArgs {
+    pub payload: str
+}
+
+pub fn dispatch(tool: str, payload: str) -> str fails { std.json.Bad } {
+    if tool == "analyze" { return run_json(payload)? }
+    run_advanced(payload)?
+}
+
+pub fn mcp_main() -> u8 needs { std.sys.Stdio } {
+    try {
+        let schema = mcp.Schema.parse(r#"{"type":"object","properties":{"payload":{"type":"string","description":"JSON-encoded input; see the repository examples"}},"required":["payload"],"additionalProperties":false}"#)?
+        let schema2 = mcp.Schema.parse(r#"{"type":"object","properties":{"payload":{"type":"string"}},"required":["payload"],"additionalProperties":false}"#)?
+        let catalog = mcp.Catalog.new(tools: [mcp.Tool.new("analyze", "Analyze the original structured domain input.", move schema), mcp.Tool.new("advanced", "Run the extended domain workflow.", move schema2)])?
+        let config = mcp.Session.Config.new("bloodtransaction", "0.2.0")
+        config.max_message_bytes = 2097152
+        let session = mcp.Session.new(config, move catalog)?
+        let runner = mcp.stdio.Runner.new()
+        while runner.next(mut session)? is .Some(event) {
+            match move event {
+                .CallTool(call) => {
+                    let out = match try call.decode<ToolArgs>() {
+                        .Ok(args) => {
+                            if args.payload.len() > 1048576 {
+                                mcp.Tool.Result.error("Input exceeds 1 MiB")
+                            } else {
+                                match try dispatch(call.name, args.payload) {
+                                    .Ok(result) => mcp.Tool.Result.text(result)
+                                    .Err(_) => mcp.Tool.Result.error("Invalid domain input")
+                                }
+                            }
+                        }
+                        .Err(_) => mcp.Tool.Result.error("Expected JSON string payload")
+                    }
+                    let _ = session.reply_tool(call.id, move out)
+                }
+                _ => ()
+            }
+        }
+        0
+    } catch {
+        mcp.Error { .. } => { std.sys.Stdio.eprintln("MCP protocol error"); 1 }
+        mcp.stdio.Error { .. } => { std.sys.Stdio.eprintln("MCP transport error"); 1 }
+    }
+}

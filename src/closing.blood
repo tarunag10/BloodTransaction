@@ -1,0 +1,110 @@
+namespace bloodtransaction
+
+@derive(std.Json)
+pub struct ConditionRecord {
+    pub id: str
+    pub required: bool
+    pub satisfied: bool
+    pub evidence: str
+}
+@derive(std.Json)
+pub struct Signature {
+    pub id: str
+    pub party: str
+    pub required: bool
+    pub signed: bool
+    pub evidence: str
+}
+@derive(std.Json)
+pub struct FundsEntry {
+    pub id: str
+    pub currency: str
+    pub direction: str
+    pub amount_minor: i64
+}
+@derive(std.Json)
+pub struct ClosingInput {
+    pub deliverables: Vec<Deliverable>
+    pub conditions: Vec<ConditionRecord>
+    pub signatures: Vec<Signature>
+    pub funds: Vec<FundsEntry>
+}
+@derive(std.Json)
+pub struct Balance {
+    pub currency: str
+    pub inflow: i64
+    pub outflow: i64
+    pub reconciled: bool
+}
+@derive(std.Json)
+pub struct ClosingReport {
+    pub schema_version: u64
+    pub deliverables: Report
+    pub blocked_conditions: Vec<str>
+    pub missing_signatures: Vec<str>
+    pub balances: Vec<Balance>
+    pub invalid_funds: Vec<str>
+    pub ready: bool
+}
+pub fn closing(input: ClosingInput) -> ClosingReport {
+    let deliverables = analyze(Input { deliverables: input.deliverables.clone() })
+    let blocked_conditions: Vec<str> = []
+    let missing_signatures: Vec<str> = []
+    let balances: Vec<Balance> = []
+    let invalid_funds: Vec<str> = []
+    for c in input.conditions {
+        let count: u64 = 0
+        for other in input.conditions { if c.id == other.id { count += 1 } }
+        if count != 1 || c.id.trim().is_empty() || (c.required && (!c.satisfied || c.evidence.trim().is_empty())) { blocked_conditions.push(c.id.clone()) }
+    }
+    for s in input.signatures {
+        let count: u64 = 0
+        for other in input.signatures { if s.id == other.id { count += 1 } }
+        if count != 1 || s.id.trim().is_empty() || s.party.trim().is_empty() || (s.required && (!s.signed || s.evidence.trim().is_empty())) { missing_signatures.push(s.id.clone()) }
+    }
+    let currencies: Vec<str> = []
+    for entry in input.funds {
+        let count: u64 = 0
+        for other in input.funds { if entry.id == other.id { count += 1 } }
+        if count != 1 || entry.id.trim().is_empty() || entry.amount_minor < 0 || entry.currency.len() != 3 || (entry.direction != "in" && entry.direction != "out") {
+            invalid_funds.push(entry.id.clone())
+        }
+        if !currencies.contains(entry.currency) { currencies.push(entry.currency.clone()) }
+    }
+    for currency in currencies {
+        let inflow: i64 = 0
+        let outflow: i64 = 0
+        let valid = true
+        for entry in input.funds {
+            if entry.currency != currency || invalid_funds.contains(entry.id) { continue }
+            if entry.direction == "in" {
+                let sum: Option<i64> = try std.i64.checked_add(inflow, entry.amount_minor)
+                if sum is .Some(v) { inflow = v } else { valid = false }
+            } else {
+                let sum: Option<i64> = try std.i64.checked_add(outflow, entry.amount_minor)
+                if sum is .Some(v) { outflow = v } else { valid = false }
+            }
+        }
+        balances.push(Balance { currency: currency.clone(), inflow, outflow, reconciled: valid && inflow == outflow && invalid_funds.is_empty() })
+    }
+    let ready = deliverables.ready && blocked_conditions.is_empty() && missing_signatures.is_empty() && invalid_funds.is_empty()
+    for balance in balances { if !balance.reconciled { ready = false } }
+    ClosingReport { schema_version: 1, deliverables, blocked_conditions, missing_signatures, balances, invalid_funds, ready }
+}
+pub fn run_advanced(text: str) -> str fails { std.json.Bad } {
+    let input = std.json.decode<ClosingInput>(text)?
+    if input.deliverables.len() > 256 || input.conditions.len() > 256 || input.signatures.len() > 256 || input.funds.len() > 256 {
+        return r#"{"schema_version":1,"error":"input_limit"}"#
+    }
+    std.json.encode(closing(input))
+}
+test "currencies cannot offset one another" {
+    let r = closing(ClosingInput { deliverables: [Deliverable { id: "d", owner: "buyer", required: true, complete: true, dependencies: [] }], conditions: [], signatures: [], funds: [FundsEntry { id: "a", currency: "GBP", direction: "in", amount_minor: 100 }, FundsEntry { id: "b", currency: "USD", direction: "out", amount_minor: 100 }] })
+    assert !r.ready
+    assert r.balances.len() == 2
+}
+test "missing evidence blocks required condition and signature" {
+    let r = closing(ClosingInput { deliverables: [], conditions: [ConditionRecord { id: "c", required: true, satisfied: true, evidence: "" }], signatures: [Signature { id: "s", party: "buyer", required: true, signed: true, evidence: "" }], funds: [] })
+    assert r.blocked_conditions.contains("c")
+    assert r.missing_signatures.contains("s")
+}

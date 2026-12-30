@@ -1,6 +1,7 @@
 Package {
     name: "bloodtransaction"
-    version: "0.1.0"
+    version: "0.2.0"
     entry: "bloodtransaction.main"
     toolchain: "0.0.26"
+    deps: [Dep { name: "mcp.stdio", source: .Blood, caps: [.Stdio] }, Dep { name: "mcp", source: .Blood }]
 }
