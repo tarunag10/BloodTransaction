@@ -1,0 +1,20 @@
+namespace bloodtransaction
+
+/// DOT is an interchange format. Labels are JSON-quoted, never interpolated as graph syntax.
+pub fn graph_dot(report: Report) -> str {
+    let result = "digraph dependencies {\n"
+    for edge in report.edges {
+        let source = std.json.encode(edge.source)
+        let target = std.json.encode(edge.target)
+        result.push("  $source -> $target;\n")
+    }
+    result.push("}\n")
+    result
+}
+pub fn run_graph(text: str) -> str fails { std.json.Bad } {
+    graph_dot(analyze(std.json.decode<Input>(text)?))
+}
+test "graph export quotes literal identifiers" {
+    let report = analyze(Input { deliverables: [Deliverable { id: "A", owner: "team", required: true, complete: false, dependencies: ["B"] }] })
+    assert graph_dot(report).contains("  \"A\" -> \"B\";")
+}

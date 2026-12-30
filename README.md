@@ -71,3 +71,7 @@ This is an early preview, not a production legal decision system. Inputs are exp
 ## License
 
 MIT. See [LICENSE](LICENSE). This is an independent project, not affiliated with Anomaly.
+
+## Dependency graph export
+
+Run `./bloodtransaction graph examples/input.json > graph.dot` to export the explicit dependency graph. Render it with Graphviz (for example, `dot -Tsvg graph.dot -o graph.svg`). Graph outputs are based on the supplied references, including unresolved edges; consult the JSON diagnostic report.

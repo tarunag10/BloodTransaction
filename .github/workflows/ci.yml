@@ -29,3 +29,4 @@ jobs:
       - run: python3 scripts/mcp_smoke.py ./bloodtransaction
       - run: python3 scripts/sdk_smoke.py ./bloodtransaction
       - run: node scripts/sdk_smoke.mjs ./bloodtransaction
+      - run: ./bloodtransaction graph examples/input.json > graph-actual.dot && diff -u examples/graph.dot graph-actual.dot
