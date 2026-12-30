@@ -1,0 +1,6 @@
+Package {
+    name: "bloodtransaction"
+    version: "0.1.0"
+    entry: "bloodtransaction.main"
+    toolchain: "0.0.26"
+}

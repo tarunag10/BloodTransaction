@@ -1,0 +1,26 @@
+name: Blood CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Blood release
+        shell: bash
+        run: bash scripts/install-blood.sh
+      - run: blood --version
+      - run: blood check
+      - run: blood lint
+      - run: blood test --engine vm
+      - run: blood test --engine native
+      - run: blood build -o bloodtransaction
+      - run: bash scripts/smoke.sh ./bloodtransaction

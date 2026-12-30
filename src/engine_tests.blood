@@ -1,0 +1,32 @@
+namespace bloodtransaction
+
+fn item(id: str, complete: bool, deps: Vec<str>) -> Deliverable {
+    Deliverable { id: id.clone(), owner: "team", required: true, complete, dependencies: deps.clone() }
+}
+test "completed chain reaches closing readiness" {
+    let r = analyze(Input { deliverables: [item("b", true, ["a"]), item("a", true, [])] })
+    assert r.ready
+    assert r.statuses[0].state == "cleared"
+}
+test "incomplete prerequisite blocks completion" {
+    let r = analyze(Input { deliverables: [item("a", false, []), item("b", true, ["a"])] })
+    assert !r.ready
+    assert r.statuses[1].state == "blocked"
+}
+test "dependency cycle does not clear" {
+    let r = analyze(Input { deliverables: [item("a", true, ["b"]), item("b", true, ["a"])] })
+    assert !r.ready
+    assert r.statuses[0].state == "blocked"
+}
+test "unknown prerequisite reported" {
+    let r = analyze(Input { deliverables: [item("a", true, ["missing"])] })
+    assert !r.ready
+    assert r.diagnostics[0].code == "unresolved_dependency"
+}
+test "duplicate identifier blocks readiness" {
+    let r = analyze(Input { deliverables: [item("a", true, []), item("a", true, [])] })
+    assert !r.ready
+}
+test "empty transaction not ready" {
+    assert !analyze(Input { deliverables: [] }).ready
+}

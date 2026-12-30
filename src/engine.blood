@@ -1,0 +1,60 @@
+namespace bloodtransaction
+
+pub fn count_id(rows: Vec<Deliverable>, id: str) -> u64 {
+    let count: u64 = 0
+    for row in rows {
+        if row.id == id { count += 1 }
+    }
+    count
+}
+pub fn analyze(input: Input) -> Report {
+    let diagnostics: Vec<Diagnostic> = []
+    let edges: Vec<Edge> = []
+    let statuses: Vec<Status> = []
+    let cleared: Vec<str> = []
+    if input.deliverables.len() > 256 {
+        diagnostics.push(Diagnostic { code: "input_limit", subject: "input", detail: "At most 256 records per collection are supported" })
+        return Report { schema_version: 1, diagnostics, edges, statuses, ready: false }
+    }
+    for row in input.deliverables {
+        if row.id.trim().is_empty() || count_id(input.deliverables, row.id) != 1 || row.owner.trim().is_empty() {
+            diagnostics.push(Diagnostic { code: "invalid_deliverable", subject: row.id.clone(), detail: "Unique identifier and owner required" })
+        }
+        for target in row.dependencies {
+            edges.push(Edge { source: row.id.clone(), target: target.clone() })
+            if count_id(input.deliverables, target) != 1 {
+                diagnostics.push(Diagnostic { code: "unresolved_dependency", subject: row.id.clone(), detail: target.clone() })
+            }
+        }
+    }
+    // A fixed point only clears complete items whose dependencies are already clear.
+    for _pass in 0..input.deliverables.len() {
+        let previous = cleared.len()
+        for row in input.deliverables {
+            if row.complete && !cleared.contains(row.id) && count_id(input.deliverables, row.id) == 1 && !row.id.trim().is_empty() && !row.owner.trim().is_empty() {
+                let all_clear = true
+                for target in row.dependencies {
+                    if !cleared.contains(target) { all_clear = false }
+                }
+                if all_clear { cleared.push(row.id.clone()) }
+            }
+        }
+        if previous == cleared.len() { break }
+    }
+    let ready = !input.deliverables.is_empty() && diagnostics.is_empty()
+    let required_count: u64 = 0
+    for row in input.deliverables {
+        let blocked_by: Vec<str> = []
+        for target in row.dependencies {
+            if !cleared.contains(target) { blocked_by.push(target.clone()) }
+        }
+        let state = if cleared.contains(row.id) { "cleared" } else if !blocked_by.is_empty() { "blocked" } else if !row.complete { "pending" } else { "invalid" }
+        statuses.push(Status { id: row.id.clone(), state, blocked_by })
+        if row.required {
+            required_count += 1
+            if !cleared.contains(row.id) { ready = false }
+        }
+    }
+    if required_count == 0 { ready = false }
+    Report { schema_version: 1, diagnostics, edges, statuses, ready }
+}

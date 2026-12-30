@@ -1,0 +1,10 @@
+namespace bloodtransaction
+
+test "sample JSON round trip" {
+    let output = run_json("{\"deliverables\":[{\"id\":\"approval\",\"owner\":\"Buyer\",\"required\":true,\"complete\":false,\"dependencies\":[]},{\"id\":\"execution\",\"owner\":\"Seller\",\"required\":true,\"complete\":true,\"dependencies\":[\"approval\"]}]}")?
+    let report = std.json.decode<Report>(output)?
+    assert report.schema_version == 1
+}
+test "malformed JSON fails rather than guessing" {
+    assert (try run_json("not JSON")).is_err()
+}

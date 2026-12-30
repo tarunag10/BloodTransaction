@@ -1,0 +1,44 @@
+namespace bloodtransaction
+
+@derive(std.Json)
+pub struct Diagnostic {
+    pub code: str
+    pub subject: str
+    pub detail: str
+}
+
+@derive(std.Json)
+pub struct Deliverable {
+    pub id: str
+    pub owner: str
+    pub required: bool
+    pub complete: bool
+    pub dependencies: Vec<str>
+}
+
+@derive(std.Json)
+pub struct Input {
+    pub deliverables: Vec<Deliverable>
+}
+
+@derive(std.Json)
+pub struct Status {
+    pub id: str
+    pub state: str
+    pub blocked_by: Vec<str>
+}
+
+@derive(std.Json)
+pub struct Edge {
+    pub source: str
+    pub target: str
+}
+
+@derive(std.Json)
+pub struct Report {
+    pub schema_version: u64
+    pub diagnostics: Vec<Diagnostic>
+    pub edges: Vec<Edge>
+    pub statuses: Vec<Status>
+    pub ready: bool
+}
