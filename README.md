@@ -4,6 +4,30 @@ Transaction engineering with dependency-aware deliverables and closing-readiness
 
 An independent experimental CodeCounsel engineering tool written in [Blood](https://github.com/anomalyco/blood). No LLM, external API, database or network connection is required for analysis.
 
+
+## v0.3.0 workflow
+
+Multi-scenario closing simulation, distinct required role approvers, checked closing readiness and local ZIP closing-bundle export with SHA-256 manifest and required document/evidence file mapping. `python scripts/closing_bundle.py --help`.
+
+```sh
+blood build -o bloodtransaction
+./bloodtransaction pro examples/pro.json
+python3 scripts/local_ui.py ./bloodtransaction
+```
+
+The browser UI binds only to 127.0.0.1, defaults to port 8765, and keeps the exact JSON text including 64-bit integers. It is intentionally a local review interface, not a hosted multi-tenant service. The native MCP server also exposes `pro`; existing `analyze` and `advanced` remain compatible.
+
+### WebAssembly (WASI)
+
+```sh
+blood build bloodtransaction.wasm.main --target wasm32-wasip1 -o bloodtransaction.wasm
+node --no-warnings scripts/wasi_run.mjs bloodtransaction.wasm < examples/pro.json
+```
+
+The stdio-only WASI entry executes the same pure `pro` logic; external file and network adapters remain native/local. Requires a matching wasm-ld and Node.js with WASI support. It is not a browser-native WebAssembly UI.
+
+**Limits:** Not a signing, payment or closing service. Supplied evidence and roles are not authenticated; hash manifest is not signed. A candidate-ready scenario must be independently reviewed. The archive does not effect completion.
+
 ## Implemented in v0.1.0
 - Explicit deliverable dependency graph
 - Transitive completion checking
@@ -15,7 +39,7 @@ An independent experimental CodeCounsel engineering tool written in [Blood](http
 
 Delivery dependency graph, completion gating, conditions and signature evidence-reference checks, currency-separated integer minor-unit funds reconciliation.
 
-Every tool now provides local MCP stdio transport using upstream Blood MCP packages, with two available tools: `analyze` and `advanced`.
+The local MCP stdio transport uses upstream Blood MCP packages. The original workflows are `analyze` and `advanced`; v0.3 adds `pro`.
 
 Supply deliverables, conditions, signatures and funds records. Missing evidence references block required entries; no currency conversion or payment occurs.
 
@@ -32,7 +56,7 @@ MCP client configuration (set the path to your built binary):
 {"mcpServers": {"bloodtransaction": {"command": "/absolute/path/bloodtransaction", "args": ["mcp"]}}}
 ```
 
-Both MCP tools accept one `payload` field containing a JSON-encoded domain input. The resulting text is JSON. See `examples/input.json` and `examples/advanced.json`; use the matching golden reports to verify output.
+MCP tools accept one `payload` field containing a JSON-encoded domain input. The resulting text is JSON. See `examples/input.json` and `examples/advanced.json`; use the matching golden reports to verify output.
 
 **Scope:** Evidence strings are references supplied by the caller, not independent verification. No signing or actual transaction execution; zero funds entries means no supplied reconciliation requirement.
 

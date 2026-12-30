@@ -7,6 +7,7 @@ pub struct ToolArgs {
 }
 
 pub fn dispatch(tool: str, payload: str) -> str fails { std.json.Bad } {
+    if tool == "pro" { return run_pro(payload)? }
     if tool == "analyze" { return run_json(payload)? }
     run_advanced(payload)?
 }
@@ -15,8 +16,9 @@ pub fn mcp_main() -> u8 needs { std.sys.Stdio } {
     try {
         let schema = mcp.Schema.parse(r#"{"type":"object","properties":{"payload":{"type":"string","description":"JSON-encoded input; see the repository examples"}},"required":["payload"],"additionalProperties":false}"#)?
         let schema2 = mcp.Schema.parse(r#"{"type":"object","properties":{"payload":{"type":"string"}},"required":["payload"],"additionalProperties":false}"#)?
-        let catalog = mcp.Catalog.new(tools: [mcp.Tool.new("analyze", "Analyze the original structured domain input.", move schema), mcp.Tool.new("advanced", "Run the extended domain workflow.", move schema2)])?
-        let config = mcp.Session.Config.new("bloodtransaction", "0.2.0")
+        let schema_pro = mcp.Schema.parse(r#"{"type":"object","properties":{"payload":{"type":"string"}},"required":["payload"],"additionalProperties":false}"#)?
+        let catalog = mcp.Catalog.new(tools: [mcp.Tool.new("analyze", "Analyze the original structured domain input.", move schema), mcp.Tool.new("advanced", "Run the extended domain workflow.", move schema2), mcp.Tool.new("pro", "Run the bounded production-workflow analysis.", move schema_pro)])?
+        let config = mcp.Session.Config.new("bloodtransaction", "0.3.0")
         config.max_message_bytes = 2097152
         let session = mcp.Session.new(config, move catalog)?
         let runner = mcp.stdio.Runner.new()

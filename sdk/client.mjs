@@ -10,7 +10,7 @@ function checkNumbers(value) {
   if(value&&typeof value==="object") for(const child of Object.values(value)) checkNumbers(child);
 }
 export function run(binary,payload,command="analyze",timeout=30000) {
-  if(!["analyze","advanced"].includes(command)) throw new Error("unsupported command");
+  if(!["analyze","advanced","pro"].includes(command)) throw new Error("unsupported command");
   checkNumbers(payload);
   const data=JSON.stringify(payload);
   if(Buffer.byteLength(data)>1048576) throw new Error("input exceeds 1 MiB");

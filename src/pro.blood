@@ -1,0 +1,69 @@
+namespace bloodtransaction
+@derive(std.Json)
+pub struct Approval {
+    pub role: str
+    pub actor: str
+    pub approved: bool
+    pub evidence: str
+}
+@derive(std.Json)
+pub struct ClosingScenario {
+    pub id: str
+    pub closing: ClosingInput
+    pub approvals: Vec<Approval>
+}
+@derive(std.Json)
+pub struct ProInput {
+    pub required_roles: Vec<str>
+    pub scenarios: Vec<ClosingScenario>
+}
+@derive(std.Json)
+pub struct ScenarioResult {
+    pub id: str
+    pub closing: ClosingReport
+    pub missing_roles: Vec<str>
+    pub status: str
+}
+@derive(std.Json)
+pub struct ProReport {
+    pub schema_version: u64
+    pub scenarios: Vec<ScenarioResult>
+}
+pub fn pro(input: ProInput) -> ProReport {
+    let scenarios: Vec<ScenarioResult> = []
+    if input.scenarios.len() > 32 || input.required_roles.is_empty() || input.required_roles.len() > 32 { return ProReport { schema_version: 1, scenarios } }
+    for role in input.required_roles {
+        let count: u64 = 0
+        for other in input.required_roles { if role == other { count += 1 } }
+        if count != 1 || role.trim().is_empty() { return ProReport { schema_version: 1, scenarios } }
+    }
+    for scenario in input.scenarios {
+        if scenario.approvals.len() > 128 || scenario.closing.deliverables.len() > 256 || scenario.closing.conditions.len() > 256 || scenario.closing.signatures.len() > 256 || scenario.closing.funds.len() > 256 { return ProReport { schema_version: 1, scenarios: [] } }
+        let used_actors: Vec<str> = []
+        let missing_roles: Vec<str> = []
+        let report = closing(scenario.closing)
+        let valid = true
+        let count: u64 = 0
+        for other in input.scenarios { if other.id == scenario.id { count += 1 } }
+        if count != 1 || scenario.id.trim().is_empty() || scenario.approvals.len() > 128 || scenario.closing.deliverables.is_empty() || scenario.closing.deliverables.len() > 256 || scenario.closing.conditions.len() > 256 || scenario.closing.signatures.len() > 256 || scenario.closing.funds.len() > 256 { valid = false }
+        for role in input.required_roles {
+            let n: u64 = 0
+            let good = false
+            for approval in scenario.approvals {
+                if approval.role == role { n += 1
+        good = approval.approved && !approval.actor.trim().is_empty() && !approval.evidence.trim().is_empty() && !used_actors.contains(approval.actor)
+                    if good { used_actors.push(approval.actor.clone()) } }
+            }
+            if n != 1 || !good || role.trim().is_empty() { missing_roles.push(role.clone()) }
+        }
+        let status = if !valid { "invalid" } else if report.ready && missing_roles.is_empty() { "candidate_ready" } else { "blocked" }
+        scenarios.push(ScenarioResult { id: scenario.id.clone(), closing: report, missing_roles, status })
+    }
+    ProReport { schema_version: 1, scenarios }
+}
+pub fn run_pro(text: str) -> str fails { std.json.Bad } { std.json.encode(pro(std.json.decode<ProInput>(text)?)) }
+test "missing independent approval blocks scenario" {
+    let c = ClosingInput { deliverables: [Deliverable { id: "d", owner: "b", required: true, complete: true, dependencies: [] }], conditions: [], signatures: [], funds: [] }
+    let r = pro(ProInput { required_roles: ["reviewer"], scenarios: [ClosingScenario { id: "s", closing: c, approvals: [] }] })
+    assert r.scenarios[0].status == "blocked"
+}

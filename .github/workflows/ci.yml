@@ -30,3 +30,12 @@ jobs:
       - run: python3 scripts/sdk_smoke.py ./bloodtransaction
       - run: node scripts/sdk_smoke.mjs ./bloodtransaction
       - run: ./bloodtransaction graph examples/input.json > graph-actual.dot && diff -u examples/graph.dot graph-actual.dot
+      - run: ./bloodtransaction pro examples/pro.json > pro-actual.json && diff -u examples/pro-expected.json pro-actual.json
+      - run: python3 scripts/ui_smoke.py ./bloodtransaction
+      - name: Install WASM linker
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y lld
+      - name: Verify WASI report parity
+        if: runner.os == 'Linux'
+        run: blood build bloodtransaction.wasm.main --target wasm32-wasip1 -o bloodtransaction.wasm && node --no-warnings scripts/wasi_run.mjs bloodtransaction.wasm < examples/pro.json > wasm-actual.json && diff -u examples/pro-expected.json wasm-actual.json
+      - run: python3 scripts/workflow_smoke.py ./bloodtransaction

@@ -23,3 +23,9 @@ The initial algorithms favour simple auditable comparisons. Pairwise scans and r
 - `package.lock`: release-pinned Blood library sources.
 
 Evidence strings are references supplied by the caller, not independent verification. No signing or actual transaction execution; zero funds entries means no supplied reconciliation requirement.
+
+## v0.3 architecture
+
+Multi-scenario closing simulation, distinct required role approvers, checked closing readiness and local ZIP closing-bundle export with SHA-256 manifest and required document/evidence file mapping. `python scripts/closing_bundle.py --help`.
+
+Not a signing, payment or closing service. Supplied evidence and roles are not authenticated; hash manifest is not signed. A candidate-ready scenario must be independently reviewed. The archive does not effect completion.

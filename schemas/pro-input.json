@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BloodTransaction pro input",
+  "description": "Structural example schema; engine performs domain validation and limits.",
+  "type": "object",
+  "properties": {
+    "required_roles": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "scenarios": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "closing": {
+            "type": "object",
+            "properties": {
+              "deliverables": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "owner": {
+                      "type": "string"
+                    },
+                    "required": {
+                      "type": "boolean"
+                    },
+                    "complete": {
+                      "type": "boolean"
+                    },
+                    "dependencies": {
+                      "type": "array",
+                      "items": {}
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "owner",
+                    "required",
+                    "complete",
+                    "dependencies"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "conditions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "required": {
+                      "type": "boolean"
+                    },
+                    "satisfied": {
+                      "type": "boolean"
+                    },
+                    "evidence": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "required",
+                    "satisfied",
+                    "evidence"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "signatures": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "party": {
+                      "type": "string"
+                    },
+                    "required": {
+                      "type": "boolean"
+                    },
+                    "signed": {
+                      "type": "boolean"
+                    },
+                    "evidence": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "party",
+                    "required",
+                    "signed",
+                    "evidence"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "funds": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "direction": {
+                      "type": "string"
+                    },
+                    "amount_minor": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "currency",
+                    "direction",
+                    "amount_minor"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "deliverables",
+              "conditions",
+              "signatures",
+              "funds"
+            ],
+            "additionalProperties": false
+          },
+          "approvals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string"
+                },
+                "actor": {
+                  "type": "string"
+                },
+                "approved": {
+                  "type": "boolean"
+                },
+                "evidence": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "role",
+                "actor",
+                "approved",
+                "evidence"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "closing",
+          "approvals"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "required_roles",
+    "scenarios"
+  ],
+  "additionalProperties": false
+}

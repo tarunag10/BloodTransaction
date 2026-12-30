@@ -1,0 +1,120 @@
+{
+  "required_roles": [
+    "reviewer",
+    "approver"
+  ],
+  "scenarios": [
+    {
+      "id": "ready",
+      "closing": {
+        "deliverables": [
+          {
+            "id": "approval",
+            "owner": "buyer",
+            "required": true,
+            "complete": true,
+            "dependencies": []
+          }
+        ],
+        "conditions": [
+          {
+            "id": "c1",
+            "required": true,
+            "satisfied": true,
+            "evidence": "approval-note"
+          }
+        ],
+        "signatures": [
+          {
+            "id": "s1",
+            "party": "seller",
+            "required": true,
+            "signed": true,
+            "evidence": "signature-note"
+          }
+        ],
+        "funds": [
+          {
+            "id": "f1",
+            "currency": "GBP",
+            "direction": "in",
+            "amount_minor": 10000
+          },
+          {
+            "id": "f2",
+            "currency": "GBP",
+            "direction": "out",
+            "amount_minor": 10000
+          }
+        ]
+      },
+      "approvals": [
+        {
+          "role": "reviewer",
+          "actor": "A",
+          "approved": true,
+          "evidence": "review-note"
+        },
+        {
+          "role": "approver",
+          "actor": "B",
+          "approved": true,
+          "evidence": "approve-note"
+        }
+      ]
+    },
+    {
+      "id": "blocked",
+      "closing": {
+        "deliverables": [
+          {
+            "id": "approval",
+            "owner": "buyer",
+            "required": true,
+            "complete": true,
+            "dependencies": []
+          }
+        ],
+        "conditions": [
+          {
+            "id": "c1",
+            "required": true,
+            "satisfied": true,
+            "evidence": "approval-note"
+          }
+        ],
+        "signatures": [
+          {
+            "id": "s1",
+            "party": "seller",
+            "required": true,
+            "signed": true,
+            "evidence": "signature-note"
+          }
+        ],
+        "funds": [
+          {
+            "id": "f1",
+            "currency": "GBP",
+            "direction": "in",
+            "amount_minor": 10000
+          },
+          {
+            "id": "f2",
+            "currency": "GBP",
+            "direction": "out",
+            "amount_minor": 10000
+          }
+        ]
+      },
+      "approvals": [
+        {
+          "role": "reviewer",
+          "actor": "A",
+          "approved": true,
+          "evidence": "review-note"
+        }
+      ]
+    }
+  ]
+}

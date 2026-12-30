@@ -1,0 +1,9 @@
+namespace bloodtransaction.wasm
+
+// WASI entry point: JSON on stdin, report on stdout. No filesystem or network.
+pub fn main() -> u8 needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    let bytes = std.sys.Stdio.read_all_bytes(1048576)?
+    std.sys.Stdio.write_out(bloodtransaction.run_pro(bytes.to_str()?)?)?
+    std.sys.Stdio.write_out("\n")?
+    0
+}

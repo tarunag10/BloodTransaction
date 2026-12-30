@@ -6,3 +6,5 @@ for cmd,stem in [("analyze","input"),("advanced","advanced")]:
     expected=json.loads(pathlib.Path("examples","expected.json" if cmd=="analyze" else "advanced-expected.json").read_text())
     assert run(sys.argv[1],payload,cmd)==expected
 print("Python SDK parity passed")
+
+assert run(sys.argv[1],json.loads(pathlib.Path("examples/pro.json").read_text()),"pro")==json.loads(pathlib.Path("examples/pro-expected.json").read_text())

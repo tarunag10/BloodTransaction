@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+Multi-scenario closing simulation, distinct required role approvers, checked closing readiness and local ZIP closing-bundle export with SHA-256 manifest and required document/evidence file mapping. `python scripts/closing_bundle.py --help`.
+
+- Native and WASI pro entry; local browser interface; SDK and MCP parity.
+- Synthetic workflow regression tests, explicit fail-closed bounds and comparative benchmark harness.
+
+
 ## 0.2.0
 
 - Delivery dependency graph, completion gating, conditions and signature evidence-reference checks, currency-separated integer minor-unit funds reconciliation.
