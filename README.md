@@ -64,7 +64,7 @@ The same binary supports the original v0.1.0 `analyze` input and output unchange
 
 ## Quick start
 
-Install Blood 0.0.26 and Clang 16+ using the official upstream instructions. The manifest pins the compiler. Then:
+Install Blood 0.0.28 and Clang 16+ using the official upstream instructions. The manifest pins the compiler. Then:
 
 ```sh
 blood check

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0
+
+- Toolchain upgraded from Blood 0.0.26 to 0.0.28 (package.lock refreshed to the v0.0.28 pins; no code changes required).
+- CI install script pins the checksum-verified 0.0.28 archives; macOS verification timeout raised to absorb runner queue latency.
+- Docs/README/AGENTS updated to 0.0.28; Dependabot config added for GitHub Actions.
+
 ## 0.3.0
 
 Multi-scenario closing simulation, distinct required role approvers, checked closing readiness and local ZIP closing-bundle export with SHA-256 manifest and required document/evidence file mapping. `python scripts/closing_bundle.py --help`.
