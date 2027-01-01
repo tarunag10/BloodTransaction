@@ -11,3 +11,4 @@
 
 advanced-actual.json
 __pycache__/
+*.pyc
